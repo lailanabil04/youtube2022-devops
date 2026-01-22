@@ -16,7 +16,6 @@ const Update = ({ setOpenUpdate, user }) => {
   });
 
   const upload = async (file) => {
-    console.log(file)
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -28,18 +27,18 @@ const Update = ({ setOpenUpdate, user }) => {
   };
 
   const handleChange = (e) => {
-    setTexts((prev) => ({ ...prev, [e.target.name]: [e.target.value] }));
+    setTexts((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const queryClient = useQueryClient();
 
   const mutation = useMutation(
-    (user) => {
-      return makeRequest.put("/users", user);
-    },
+    (updatedUser) => makeRequest.put("/users", updatedUser),
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["user"]);
       },
     }
@@ -48,17 +47,19 @@ const Update = ({ setOpenUpdate, user }) => {
   const handleClick = async (e) => {
     e.preventDefault();
 
-    //TODO: find a better way to get image URL
-    
-    let coverUrl;
-    let profileUrl;
-    coverUrl = cover ? await upload(cover) : user.coverPic;
-    profileUrl = profile ? await upload(profile) : user.profilePic;
-    
-    mutation.mutate({ ...texts, coverPic: coverUrl, profilePic: profileUrl });
+    const coverUrl = cover ? await upload(cover) : user.coverPic;
+    const profileUrl = profile ? await upload(profile) : user.profilePic;
+
+    mutation.mutate({
+      ...texts,
+      coverPic: coverUrl,
+      profilePic: profileUrl,
+    });
+
     setOpenUpdate(false);
     setCover(null);
     setProfile(null);
+  };
 
   return (
     <div className="update">
@@ -86,6 +87,7 @@ const Update = ({ setOpenUpdate, user }) => {
               style={{ display: "none" }}
               onChange={(e) => setCover(e.target.files[0])}
             />
+
             <label htmlFor="profile">
               <span>Profile Picture</span>
               <div className="imgContainer">
@@ -107,27 +109,31 @@ const Update = ({ setOpenUpdate, user }) => {
               onChange={(e) => setProfile(e.target.files[0])}
             />
           </div>
+
           <label>Email</label>
           <input
             type="text"
-            value={texts.email}
             name="email"
+            value={texts.email}
             onChange={handleChange}
           />
+
           <label>Password</label>
           <input
             type="text"
-            value={texts.password}
             name="password"
+            value={texts.password}
             onChange={handleChange}
           />
+
           <label>Name</label>
           <input
             type="text"
-            value={texts.name}
             name="name"
+            value={texts.name}
             onChange={handleChange}
           />
+
           <label>Country / City</label>
           <input
             type="text"
@@ -135,6 +141,7 @@ const Update = ({ setOpenUpdate, user }) => {
             value={texts.city}
             onChange={handleChange}
           />
+
           <label>Website</label>
           <input
             type="text"
@@ -142,8 +149,10 @@ const Update = ({ setOpenUpdate, user }) => {
             value={texts.website}
             onChange={handleChange}
           />
+
           <button onClick={handleClick}>Update</button>
         </form>
+
         <button className="close" onClick={() => setOpenUpdate(false)}>
           close
         </button>

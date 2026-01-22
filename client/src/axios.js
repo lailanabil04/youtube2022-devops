@@ -1,6 +1,5 @@
 import axios from "axios";
 
 export const makeRequest = axios.create({
-  baseURL: "http://localhost:8800/api/",
-  withCredentials: true,
+  baseURL: "http://backend:8800/api",
 });

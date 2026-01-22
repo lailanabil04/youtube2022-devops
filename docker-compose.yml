@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  backend:
+    image: youtube-backend
+    container_name: youtube-backend
+    ports:
+      - "8800:8800"
+    environment:
+      - NODE_ENV=production
+    restart: always
+
+  frontend:
+    image: youtube-client
+    container_name: youtube-client
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: always
+
